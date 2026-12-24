@@ -1,0 +1,42 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local/private worldbook data (keep outside the public repo)
+books/main.json
+books/*.backup-*.json
+books/cold-misses.json
+books/worldbook.log
+books/*.log
+state/
+modes/
+WORLD.md
+WORLDBOOK.md
+samples/good-prose.md
+
+# Runtime / sensitive
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+*.env
+*.env.*
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+directives.local.json

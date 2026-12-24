@@ -1,0 +1,47 @@
+{
+  "name": "@local/worldbook",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Worldbook for DeepSeek Harness: keyword-triggered local lore injection with optional distillation.",
+  "license": "LicenseRef-MITNC-1.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/elexstra/dsh-worldbook.git"
+  },
+  "homepage": "https://github.com/elexstra/dsh-worldbook#readme",
+  "bugs": {
+    "url": "https://github.com/elexstra/dsh-worldbook/issues"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "shared.js",
+    "book.js",
+    "match.js",
+    "learn.js",
+    "sessions.js",
+    "world.js",
+    "verify.mjs",
+    "reset.mjs",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "locale/*.json",
+    "samples/*.json",
+    "scripts/check-public-safety.mjs",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "meta": {
+    "title": "World Book",
+    "description": "Keyword-triggered local lore injection for DeepSeek Harness."
+  }
+}

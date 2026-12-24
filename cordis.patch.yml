@@ -1,0 +1,10 @@
+- insert:
+    # dsh-worldbook: keyword-triggered local worldbook injection + optional distillation.
+    # bookPath defaults to <bundle>/books/main.json; set '' to disable.
+    # directivesFile / directives can load external prompt/directive overrides.
+    # stateDir can point world-state files outside the bundle.
+    - id: worldbook
+      name: '@local/worldbook'
+      config:
+        scanDepth: 6
+        maxChars: 2000

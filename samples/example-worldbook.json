@@ -1,0 +1,47 @@
+{
+  "name": "Example Worldbook",
+  "entries": {
+    "0": {
+      "uid": 0,
+      "comment": "Example: Harbor Town",
+      "key": ["harbor", "port", "港口"],
+      "keysecondary": [],
+      "content": "Harbor Town is a small coastal settlement built around a stone pier. Fishing boats leave at dawn, and the market opens when the first catch is unloaded.",
+      "constant": false,
+      "selective": true,
+      "selectiveLogic": 0,
+      "disable": false,
+      "order": 100,
+      "caseSensitive": false,
+      "matchWholeWords": false,
+      "useProbability": true,
+      "probability": 100,
+      "ignoreBudget": false,
+      "excludeRecursion": false,
+      "preventRecursion": false,
+      "layer": "scene",
+      "summary": "Harbor Town: a coastal settlement with a stone pier and morning market."
+    },
+    "1": {
+      "uid": 1,
+      "comment": "Example: Travel Rule",
+      "key": ["travel", "road", "赶路"],
+      "keysecondary": [],
+      "content": "Travel between towns takes time. Weather, cargo, and road conditions can delay arrivals.",
+      "constant": false,
+      "selective": true,
+      "selectiveLogic": 0,
+      "disable": false,
+      "order": 100,
+      "caseSensitive": false,
+      "matchWholeWords": false,
+      "useProbability": true,
+      "probability": 100,
+      "ignoreBudget": false,
+      "excludeRecursion": false,
+      "preventRecursion": false,
+      "layer": "scene",
+      "summary": "Travel rule: trips take time and can be delayed."
+    }
+  }
+}
