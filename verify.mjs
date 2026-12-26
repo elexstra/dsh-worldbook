@@ -4,10 +4,12 @@
  * 跑法：node verify.mjs（在 bundle 目录下）
  * 输出用英文：Windows 控制台默认 GBK，中文断言标签会在管道里被打碎。
  */
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { __test } from './index.js';
+import { learnOnce } from './learn.js';
 import { advance, clockSummary, detectEvents, estimateMinutes, normalizeState, render, timeLabel, validate, IDLE_MINUTES } from './world.js';
 
 let passed = 0;
@@ -432,6 +434,86 @@ check('world: timeLabel rolls into the next day',
     check('cold-misses: missing uid treated as absent', fresh.has(401), false);
     check('cold-misses: save interval is positive int', Number.isInteger(MISS_SAVE_EVERY) && MISS_SAVE_EVERY > 1, true);
     rmSync(dir, { recursive: true, force: true });
+}
+
+// ── static guard: shared.js export const must be imported where used ──
+{
+    const bundleDir = dirname(fileURLToPath(import.meta.url));
+    const sharedSrc = readFileSync(join(bundleDir, 'shared.js'), 'utf8');
+    const exportedConsts = [...sharedSrc.matchAll(/^export const\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=/gm)].map((m) => m[1]);
+    // Only constant-like names (UPPER_SNAKE / ALLCAPS) to avoid false positives on generic names like `name`.
+    const guarded = exportedConsts.filter((n) => /^[A-Z][A-Z0-9_]*$/.test(n));
+    const modules = readdirSync(bundleDir).filter((f) => f.endsWith('.js') && f !== 'shared.js').sort();
+    const stripComments = (src) => src
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(/(^|[^:])\/\/.*$/gm, '$1');
+    for (const mod of modules) {
+        const src = readFileSync(join(bundleDir, mod), 'utf8');
+        const code = stripComments(src);
+        // Collect identifiers imported from shared.js in this module.
+        const imported = new Set();
+        for (const m of code.matchAll(/import\s*\{([^}]+)\}\s*from\s*['"]\.\/shared\.js['"]/g)) {
+            for (const part of m[1].split(',')) {
+                const token = part.trim().split(/\s+as\s+/).pop().trim();
+                if (token) imported.add(token);
+            }
+        }
+        for (const name of guarded) {
+            const used = new RegExp(`\\b${name}\\b`).test(code);
+            if (!used) continue;
+            check(`static: ${mod} imports shared.${name} when used`, imported.has(name), true);
+        }
+    }
+    check('static: guarded shared export-const list is non-empty', guarded.length > 0, true);
+    // Sanity: the two bug constants are in the guarded list.
+    check('static: guarded includes LEARN_MAX_TOKENS', guarded.includes('LEARN_MAX_TOKENS'), true);
+    check('static: guarded includes LEARN_TIMEOUT_MS', guarded.includes('LEARN_TIMEOUT_MS'), true);
+}
+
+// ── learnOnce 运行期回归（驱动 callLearner，防漏 import 回归）────
+{
+    const dir = mkdtempSync(join(tmpdir(), 'wb-learnonce-'));
+    try {
+        const bookPath = join(dir, 'book.json');
+        writeFileSync(bookPath, JSON.stringify({
+            name: 'probe',
+            entries: { '0': { uid: 0, key: ['probe'], content: 'probe content', comment: 'probe' } }
+        }), 'utf8');
+        let captured = null;
+        const fakeCtx = {
+            get(name) {
+                if (name === 'llm') {
+                    return {
+                        stream: async function* (options) {
+                            captured = options;
+                            yield { type: 'finish', reason: { kind: 'tool-calls' } };
+                        }
+                    };
+                }
+                return undefined;
+            },
+            logger: { info() {}, warn() {}, error() {} }
+        };
+        let threw = null;
+        let result = null;
+        try {
+            result = await learnOnce(
+                fakeCtx,
+                { bookPath, learnProvider: 'fake-provider', learnModel: 'fake-model', learnMaxAdd: 5, maxTotalChars: 60000 },
+                'user: hello\nassistant: world',
+                { story: { anchor: '', facts: [] }, turns: 1 }
+            );
+        } catch (e) {
+            threw = e;
+        }
+        check('learnOnce: no throw (no ReferenceError)', threw === null ? null : `${threw.name}: ${threw.message}`, null);
+        check('learnOnce: options captured', captured !== null, true);
+        check('learnOnce: options.maxTokens === 2048', captured?.maxTokens, 2048);
+        check('learnOnce: options.signal is AbortSignal', captured?.signal instanceof AbortSignal, true);
+        check('learnOnce: returns status', typeof result?.status, 'string');
+    } finally {
+        rmSync(dir, { recursive: true, force: true });
+    }
 }
 
 // ── 结果 ─────────────────────────────────────────────────────────

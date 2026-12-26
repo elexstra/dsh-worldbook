@@ -1,7 +1,7 @@
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { currentBook, normalizeEntry, writeBook } from './book.js';
 import { applyStory } from './sessions.js';
-import { note } from './shared.js';
+import { LEARN_MAX_TOKENS, LEARN_TIMEOUT_MS, note } from './shared.js';
 
 // ─────────────────────────── 自动归纳 ───────────────────────────
 
