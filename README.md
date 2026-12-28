@@ -112,9 +112,32 @@ node verify.mjs
 
 The verifier covers core matching/merge logic and both default (neutral) and external-directives override modes.
 
-## Safety / Publishing
+## Contributing
 
-This repo includes [`scripts/check-public-safety.mjs`](scripts/check-public-safety.mjs), a fail-closed scanner for accidental private data, local paths, credentials, and runtime artifacts before publishing.
+Changes to code or documentation follow this delivery flow:
+
+1. **Feature branch**: work on a branch such as `feat/<slug>`, `fix/<slug>`, or `docs/<slug>`. Do not push directly to `main`.
+2. **Public safety scan**: before pushing, run [`scripts/check-public-safety.mjs`](scripts/check-public-safety.mjs):
+
+   ```bash
+   node scripts/check-public-safety.mjs --root .
+   ```
+
+   The scan fails closed on accidental private data, local paths, credentials, and runtime artifacts. It covers the working tree and every committed git object (refs, blobs, and commit messages); push only when it reports zero hits.
+3. **Search related work**: check the repository's issues, pull requests, and discussions (when enabled) for related or already-fixed items.
+4. **Pull request**: open the PR with `gh pr create`. In its `## Related` section, list full links to related items, or state that the search found none and name the search terms.
+5. **Merge and sync**: after review and CI (when configured) pass, merge the PR — no separate manual approval step is needed — then sync the local `main` branch:
+
+   ```bash
+   git fetch origin && git merge --ff-only origin/main
+   ```
+
+Repository rules:
+
+- Never bypass the pull-request flow by pushing to `main`.
+- Do not create releases or tags, or bump the `version` field in `package.json`, unless the change itself requires it — and say so in the pull request.
+- Keep private data out of the repository. Personal worldbooks, prompt overrides, and runtime state belong outside the repo and are covered by `.gitignore`; extend `.gitignore` when adding a new private-data location.
+- Do not put local filesystem paths, names of private repositories, or internal ticket/session identifiers into code, docs, commit messages, or pull request text.
 
 ## License
 
