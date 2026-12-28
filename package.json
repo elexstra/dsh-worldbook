@@ -41,7 +41,7 @@
     }
   },
   "meta": {
-    "title": "World Book",
-    "description": "Keyword-triggered local lore injection for DeepSeek Harness."
+    "title": "世界书",
+    "description": "对话里提到关键词就自动注入相关设定，还能从聊天里整理出新的设定条目"
   }
 }

@@ -120,10 +120,12 @@ Changes to code or documentation follow this delivery flow:
 2. **Public safety scan**: before pushing, run [`scripts/check-public-safety.mjs`](scripts/check-public-safety.mjs):
 
    ```bash
-   node scripts/check-public-safety.mjs --root .
+   node scripts/check-public-safety.mjs --root .                    # working tree
+   node scripts/check-public-safety.mjs --root . --git              # working tree + all history objects and commit messages
+   node scripts/check-public-safety.mjs --range origin/main..HEAD   # history + the diff you are about to push
    ```
 
-   The scan fails closed on accidental private data, local paths, credentials, and runtime artifacts. It covers the working tree and every committed git object (refs, blobs, and commit messages); push only when it reports zero hits.
+   The scan covers the working tree only by default. `--git` adds every reachable git object and commit message; `--range <range>` implies `--git` and also scans the added lines of that diff. Every mode fails closed on accidental private data, local paths, credentials, and runtime artifacts. Push only when the scan reports zero hits.
 3. **Search related work**: check the repository's issues, pull requests, and discussions (when enabled) for related or already-fixed items.
 4. **Pull request**: open the PR with `gh pr create`. In its `## Related` section, list full links to related items, or state that the search found none and name the search terms.
 5. **Merge and sync**: after review and CI (when configured) pass, merge the PR — no separate manual approval step is needed — then sync the local `main` branch:
